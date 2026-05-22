@@ -32,7 +32,7 @@ jobs:
             --output-dir wheelhouse \
             .
         env:
-          CIBW_BUILD: "cp312-manylinux_x86_64 cp313-manylinux_x86_64"
+          CIBW_BUILD: "cp313-manylinux_x86_64"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -70,7 +70,7 @@ jobs:
             --output-dir wheelhouse `
             .
         env:
-          CIBW_BUILD: "cp312-win_amd64 cp313-win_amd64"
+          CIBW_BUILD: "cp313-win_amd64"
           # Use MSYS2 gfortran + cmake on PATH
           CIBW_ENVIRONMENT_WINDOWS: >-
             PATH="D:\\a\\_temp\\msys64\\ucrt64\\bin;D:\\a\\_temp\\msys64\\usr\\bin;$PATH"
