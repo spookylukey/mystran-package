@@ -7,6 +7,9 @@ MYSTRAN is an open-source structural analysis program compatible with NASTRAN
 input files. This package bundles the pre-built executable so you don't need a
 Fortran compiler.
 
+This repo and its issues are only for the Python package, for everything else
+see the upstream repo: https://github.com/MystranSolver/MYSTRANSolver/
+
 ## Installation
 
 ```bash

@@ -18,9 +18,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://www.mystran.com"
-Repository = "https://github.com/MystranSolver/MYSTRANSolver"
-Tracker = "https://github.com/MystranSolver/MYSTRANSolver/issues"
+Homepage = "https://github.com/spookylukey/mystran-package"
+Repository = "https://github.com/spookylukey/mystran-package"
+Tracker = "https://github.com/spookylukey/mystran-package/issues"
 
 [build-system]
 requires = ["hatchling", "packaging"]
