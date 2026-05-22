@@ -16,7 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
 
       - uses: actions/setup-python@v5
         with:
@@ -45,7 +44,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
 
       - uses: actions/setup-python@v5
         with:
@@ -93,7 +91,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
 
       - uses: actions/setup-python@v5
         with:
