@@ -1,0 +1,79 @@
+[project]
+name = "mystran"
+version = "18.0.0"
+description = "MYSTRAN finite element analysis solver, pre-built for Python"
+requires-python = ">=3.12"
+license = "MIT"
+readme = "README.md"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Fortran",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "License :: OSI Approved :: MIT License",
+]
+
+[project.urls]
+Homepage = "https://www.mystran.com"
+Repository = "https://github.com/MystranSolver/MYSTRANSolver"
+Tracker = "https://github.com/MystranSolver/MYSTRANSolver/issues"
+
+[build-system]
+requires = ["hatchling", "packaging"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+packages = ["src/mystran"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mystran"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+# ── cibuildwheel ───────────────────────────────────────────────────────
+[tool.cibuildwheel]
+build = [
+    "cp312-manylinux_x86_64",
+    "cp313-manylinux_x86_64",
+    "cp312-win_amd64",
+    "cp313-win_amd64",
+]
+test-command = """
+python -c "
+import mystran
+exe = mystran.get_mystran_binary()
+assert exe is not None, 'bundled binary missing'
+assert exe.exists(), f'binary path {exe} does not exist'
+print(f'mystran installed - binary at {exe}')
+"""
+
+[tool.cibuildwheel.linux]
+# Install build deps and compile mystran once per container.
+# Static-link libgfortran/libgcc so auditwheel doesn't corrupt the binary.
+before-all = [
+    "yum install -y gcc-gfortran gcc-c++ make cmake3 || (apt-get update && apt-get install -y gfortran g++ make cmake)",
+    "cd /project/upstream && git submodule update --init --recursive || true",
+    "mkdir -p /project/upstream/_build && cd /project/upstream/_build && cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS='-static-libgfortran -static-libgcc' .. && make -j$(nproc)",
+    "ldd /project/upstream/Binaries/mystran && ! ldd /project/upstream/Binaries/mystran | grep -q libgfortran || { echo 'ERROR: mystran still links libgfortran dynamically'; exit 1; }",
+]
+# auditwheel may fail or corrupt the executable; fall back to plain copy
+repair-wheel-command = "auditwheel repair -w {dest_dir} {wheel} || cp {wheel} {dest_dir}/"
+
+[tool.cibuildwheel.windows]
+# On Windows we use MSYS2 gfortran + cmake installed by the CI workflow.
+# Use -static so the exe has no DLL dependencies beyond system DLLs.
+before-all = [
+    "cd /project/upstream && cmake -G \"MinGW Makefiles\" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS=-static -B _build",
+    "cmake --build /project/upstream/_build -j%NUMBER_OF_PROCESSORS%",
+]
+
+[dependency-groups]
+dev = [
+    "cibuildwheel>=2.20",
+    "build>=1.0",
+]
